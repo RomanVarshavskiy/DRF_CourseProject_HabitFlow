@@ -1,11 +1,11 @@
-from unittest.mock import patch
 from django.test import TestCase
+from unittest.mock import patch
 from django.utils import timezone
-from datetime import time
-
-from habits.models import Habit, Reminder
-from habits.tasks import send_habit_reminders
+from datetime import datetime, timedelta
 from users.models import User
+from habits.models import Habit, Reminder, HabitLog
+from habits.tasks import send_habit_reminders
+
 
 class SendHabitRemindersTaskTestCase(TestCase):
     """Тестирование Celery задачи send_habit_reminders."""
@@ -21,7 +21,7 @@ class SendHabitRemindersTaskTestCase(TestCase):
             email="no_tg_user@test.com"
         )
 
-        # Приятная привычка
+        # Привычка с Telegram
         self.habit1 = Habit.objects.create(
             name="Habit 1",
             owner=self.user_with_telegram,
@@ -38,7 +38,7 @@ class SendHabitRemindersTaskTestCase(TestCase):
             is_active=True
         )
 
-        # Напоминание для пользователя без telegram
+        # Привычка без Telegram
         self.habit2 = Habit.objects.create(
             name="Habit 2",
             owner=self.user_without_telegram,
@@ -54,44 +54,68 @@ class SendHabitRemindersTaskTestCase(TestCase):
             is_active=True
         )
 
-    @patch("habits.telegram_service.send_telegram_message")
+    @patch("habits.tasks.send_telegram_message")  # ✅ ВАЖНО
     def test_send_habit_reminders(self, mock_send_message):
-        """
-        Проверяет, что функция send_habit_reminders вызывает отправку сообщений
-        только для пользователей с telegram_chat_id.
-        """
+        """Проверяет, что отправка происходит только для пользователей с Telegram."""
+
         send_habit_reminders()
 
-        # Проверяем вызовы
         mock_send_message.assert_called_once_with(
             self.user_with_telegram.telegram_chat_id,
             f"Напоминание: {self.habit1.action} в {self.habit1.place}"
         )
 
-    @patch("habits.telegram_service.send_telegram_message")
+    @patch("habits.tasks.send_telegram_message")
     def test_inactive_reminder_skipped(self, mock_send_message):
-        """
-        Проверяет, что неактивные напоминания не отправляют сообщения.
-        """
+        """Неактивные напоминания не отправляются."""
+
         self.reminder1.is_active = False
         self.reminder1.save()
 
         send_habit_reminders()
+
         mock_send_message.assert_not_called()
 
-    @patch("habits.telegram_service.send_telegram_message")
+    @patch("habits.tasks.send_telegram_message")
     def test_reminder_respects_periodicity(self, mock_send_message):
-        """
-        Проверка, что напоминание не отправляется, если привычка уже выполнена недавно.
-        """
-        from django.utils.timezone import now
-        from habits.tasks import send_habit_reminders as original_task
+        """Если привычка выполнена недавно — напоминание не отправляется."""
 
-        self.habit1.logs.create(user=self.user_with_telegram, habit=self.habit1, completed_at=now())
+        HabitLog.objects.create(
+            user=self.user_with_telegram,
+            habit=self.habit1,
+            completed_at=timezone.now()
+        )
 
-        with patch("habits.tasks.timezone") as mock_timezone:
-            mock_timezone.now.return_value = timezone.now()
-            original_task()
+        send_habit_reminders()
 
         mock_send_message.assert_not_called()
 
+    @patch("habits.tasks.send_telegram_message")
+    @patch("habits.tasks.timezone")
+    def test_reminder_sends_if_old_log(self, mock_timezone, mock_send_message):
+        """Если привычка выполнена давно — напоминание отправляется."""
+
+        # фиксированное naive время
+        naive_now = datetime(2024, 1, 1, 12, 0, 0)
+        fixed_now = timezone.make_aware(naive_now)  # ✅ aware datetime
+
+        # мок timezone.now() на fixed_now
+        mock_timezone.now.return_value = fixed_now
+
+        # обновляем reminder под фиксированное время
+        self.reminder1.send_time = fixed_now.time()
+        self.reminder1.save()
+
+        # старый лог
+        HabitLog.objects.create(
+            user=self.user_with_telegram,
+            habit=self.habit1,
+            completed_at=fixed_now - timedelta(days=10)  # тоже aware
+        )
+
+        send_habit_reminders()
+
+        mock_send_message.assert_called_once_with(
+            self.user_with_telegram.telegram_chat_id,
+            f"Напоминание: {self.habit1.action} в {self.habit1.place}"
+        )

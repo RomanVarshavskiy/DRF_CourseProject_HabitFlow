@@ -19,8 +19,6 @@ class PublicUserSerializer(serializers.ModelSerializer):
 class PrivateUserSerializer(serializers.ModelSerializer):
     """Приватный сериализатор пользователя."""
 
-    payments = serializers.SerializerMethodField()
-
     class Meta:
         model = User
         fields = (
@@ -30,7 +28,7 @@ class PrivateUserSerializer(serializers.ModelSerializer):
             "tg_nick",
             "telegram_chat_id",
         )
-        read_only_fields = ["email", "tg_nick", "telegram_chat_id"]
+        #read_only_fields = ["email", "tg_nick", "telegram_chat_id"]
 
     # def get_payments(self, obj):
     #     """Возвращает список платежей пользователя."""

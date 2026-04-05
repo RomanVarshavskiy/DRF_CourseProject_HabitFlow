@@ -1,0 +1,38 @@
+[
+  {
+    "model": "users.user",
+    "pk": 1,
+    "fields": {
+      "email": "alice@example.com",
+      "phone": "12345678901",
+      "is_active": true,
+      "is_staff": false,
+      "tg_nick": "alice_tg",
+      "telegram_chat_id": "100001"
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 2,
+    "fields": {
+      "email": "bob@example.com",
+      "phone": "10987654321",
+      "is_active": true,
+      "is_staff": false,
+      "tg_nick": "bob_tg",
+      "telegram_chat_id": "100002"
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 3,
+    "fields": {
+      "email": "moderator@example.com",
+      "phone": "11122233344",
+      "is_active": true,
+      "is_staff": true,
+      "tg_nick": "mod_tg",
+      "telegram_chat_id": "100003"
+    }
+  }
+]

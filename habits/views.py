@@ -1,14 +1,16 @@
 from rest_framework import viewsets, generics
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from habits.paginators import HabitPagination
-from rest_framework.filters import OrderingFilter, SearchFilter
-from django_filters.rest_framework import DjangoFilterBackend
-
-from habits.models import Habit, HabitLog
-from habits.serializers import HabitSerializer, HabitLogSerializer
-from habits.permissions import IsOwner
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter, SearchFilter
+
+from .models import Habit, HabitLog
+from .serializers import HabitSerializer, HabitLogSerializer
+from .paginators import HabitPagination
+from .permissions import IsOwner
+
 
 class HabitViewSet(viewsets.ModelViewSet):
     """CRUD для привычек пользователя"""
@@ -23,25 +25,15 @@ class HabitViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "action", "place"]
 
     def get_permissions(self):
-        if self.action == "create":
-            return [IsAuthenticated()]
         if self.action in ["update", "partial_update", "destroy"]:
             return [IsAuthenticated(), IsOwner()]
         return [IsAuthenticated()]
 
-
     def get_queryset(self):
-        """Показывает только привычки текущего пользователя"""
-        queryset = Habit.objects.filter(owner=self.request.user)
-
-        is_public = self.request.query_params.get("is_public")
-        if is_public is not None:
-            queryset = queryset.filter(is_public=is_public.lower() == "true")
-
-        return queryset
+        """Только привычки текущего пользователя"""
+        return Habit.objects.filter(owner=self.request.user).order_by("-created_at")
 
     def perform_create(self, serializer):
-        """Автоматически назначает владельца"""
         serializer.save(owner=self.request.user)
 
     @action(detail=True, methods=["post"])
@@ -55,6 +47,7 @@ class HabitViewSet(viewsets.ModelViewSet):
 
         return Response({"status": "habit completed"})
 
+
 class PublicHabitListAPIView(generics.ListAPIView):
     """Список публичных привычек"""
 
@@ -63,21 +56,12 @@ class PublicHabitListAPIView(generics.ListAPIView):
     pagination_class = HabitPagination
 
     def get_queryset(self):
-        return Habit.objects.filter(is_public=True)
-
-
-class PublicHabitViewSet(viewsets.ReadOnlyModelViewSet):
-    """Только просмотр публичных привычек"""
-
-    serializer_class = HabitSerializer
-    permission_classes = [AllowAny]
-    pagination_class = HabitPagination
-
-    def get_queryset(self):
-        return Habit.objects.filter(is_public=True)
+        return Habit.objects.filter(is_public=True).order_by("-created_at")
 
 
 class HabitLogViewSet(viewsets.ModelViewSet):
+    """CRUD логов привычек"""
+
     serializer_class = HabitLogSerializer
     permission_classes = [IsAuthenticated]
 
@@ -86,3 +70,4 @@ class HabitLogViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+

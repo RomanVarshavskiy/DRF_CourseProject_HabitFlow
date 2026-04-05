@@ -1,0 +1,74 @@
+[
+  {
+    "model": "habits.habit",
+    "pk": 1,
+    "fields": {
+      "name": "Morning Run",
+      "owner": 1,
+      "place": "Park",
+      "time": "07:00:00",
+      "action": "Run 5km",
+      "is_pleasant": true,
+      "periodicity": 1,
+      "reward": null,
+      "execution_time": 30,
+      "is_public": true,
+      "related_habit": null,
+      "created_at": "2026-04-05T06:00:00Z"
+    }
+  },
+  {
+    "model": "habits.habit",
+    "pk": 2,
+    "fields": {
+      "name": "Evening Reading",
+      "owner": 1,
+      "place": "Home",
+      "time": "21:00:00",
+      "action": "Read book",
+      "is_pleasant": true,
+      "periodicity": 1,
+      "reward": null,
+      "execution_time": 45,
+      "is_public": true,
+      "related_habit": null,
+      "created_at": "2026-04-05T18:00:00Z"
+    }
+  },
+  {
+    "model": "habits.habit",
+    "pk": 3,
+    "fields": {
+      "name": "Workout",
+      "owner": 2,
+      "place": "Gym",
+      "time": "18:00:00",
+      "action": "Strength Training",
+      "is_pleasant": false,
+      "periodicity": 2,
+      "reward": "Protein Shake",
+      "execution_time": 60,
+      "is_public": true,
+      "related_habit": null,
+      "created_at": "2026-04-05T16:00:00Z"
+    }
+  },
+  {
+    "model": "habits.reminder",
+    "pk": 1,
+    "fields": {
+      "habit": 1,
+      "send_time": "07:00:00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "habits.reminder",
+    "pk": 2,
+    "fields": {
+      "habit": 2,
+      "send_time": "21:00:00",
+      "is_active": true
+    }
+  }
+]

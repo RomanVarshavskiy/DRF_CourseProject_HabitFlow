@@ -7,7 +7,7 @@ class Habit(models.Model):
     """Модель привычки."""
 
     name = models.CharField(max_length=255, unique=True, verbose_name="name", help_text="Название привычки")
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True, verbose_name="owner")
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=False, verbose_name="owner")
 
     place = models.CharField(max_length=255, verbose_name="place", help_text="место, в котором необходимо выполнять привычку")
     time = models.TimeField(verbose_name="time", help_text="время, когда необходимо выполнять привычку")
