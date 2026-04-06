@@ -1,15 +1,11 @@
 from django.test import TestCase
 from rest_framework.serializers import ValidationError
 
-from habits.validators import (
-    validate_reward_and_related,
-    validate_related_habit,
-    validate_pleasant_habit,
-    validate_execution_time,
-    validate_periodicity,
-)
 from habits.models import Habit
+from habits.validators import (validate_execution_time, validate_periodicity, validate_pleasant_habit,
+                               validate_related_habit, validate_reward_and_related)
 from users.models import User
+
 
 class ValidatorsTestCase(TestCase):
     """Тесты валидаторов модели Habit."""
@@ -25,7 +21,7 @@ class ValidatorsTestCase(TestCase):
             time="10:00:00",
             action="Relax",
             is_pleasant=True,
-            periodicity=1
+            periodicity=1,
         )
 
         self.not_pleasant_habit = Habit.objects.create(
@@ -35,9 +31,8 @@ class ValidatorsTestCase(TestCase):
             time="11:00:00",
             action="Work",
             is_pleasant=False,
-            periodicity=1
+            periodicity=1,
         )
-
 
     def test_reward_and_related_invalid(self):
         """Нельзя одновременно указывать reward и related_habit."""
@@ -51,7 +46,6 @@ class ValidatorsTestCase(TestCase):
 
         # Только related_habit
         validate_reward_and_related(None, self.pleasant_habit)
-
 
     def test_related_habit_not_pleasant(self):
         """Связанная привычка должна быть приятной."""

@@ -2,8 +2,8 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
-from celery.schedules import crontab
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
@@ -152,7 +152,6 @@ CSRF_TRUSTED_ORIGINS = [
     "https://read-and-write.example.com",  #  Замените на адрес вашего фронтенд-сервера
     # и добавьте адрес бэкенд-сервера
 ]
-
 
 # Настройки для Celery
 

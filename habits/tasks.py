@@ -1,6 +1,7 @@
+from datetime import timedelta
+
 from celery import shared_task
 from django.utils import timezone
-from datetime import timedelta
 
 from .models import Reminder
 from .telegram_service import send_telegram_message
@@ -8,16 +9,13 @@ from .telegram_service import send_telegram_message
 
 @shared_task
 def send_habit_reminders():
+    """Отправка напоминаний о привычках в Telegram, для активных пользователей с учетом периодичности привычки."""
     now = timezone.now()
 
     start_time = (now - timedelta(minutes=1)).time()
     end_time = (now + timedelta(minutes=1)).time()
 
-    reminders = Reminder.objects.filter(
-        send_time__gte=start_time,
-        send_time__lte=end_time,
-        is_active=True
-    )
+    reminders = Reminder.objects.filter(send_time__gte=start_time, send_time__lte=end_time, is_active=True)
 
     for reminder in reminders:
         habit = reminder.habit

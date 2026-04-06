@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User
 from django.utils.translation import gettext_lazy as _
+
+from .models import User
+
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
@@ -21,12 +23,18 @@ class UserAdmin(BaseUserAdmin):
 
     # Поля для создания нового пользователя
     add_fieldsets = (
-        (None, {
-            "classes": ("wide",),
-            "fields": ("email", "password1", "password2"),
-        }),
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("email", "password1", "password2"),
+            },
+        ),
     )
 
     search_fields = ("email",)
     ordering = ("email",)
-    filter_horizontal = ("groups", "user_permissions",)
+    filter_horizontal = (
+        "groups",
+        "user_permissions",
+    )

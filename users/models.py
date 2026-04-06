@@ -3,7 +3,10 @@ from django.db import models
 
 
 class UserManager(BaseUserManager):
+    """Менеджер модели пользователя с авторизацией по email."""
+
     def create_user(self, email, password=None, **extra_fields):
+        """Создаёт обычного пользователя."""
         if not email:
             raise ValueError("Email must be provided")
 
@@ -14,6 +17,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
+        """Создаёт суперпользователя."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
@@ -28,6 +32,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    """Пользователь с авторизацией по email и полями для Telegram."""
     username = None
 
     email = models.EmailField(unique=True, verbose_name="email")
@@ -43,4 +48,5 @@ class User(AbstractUser):
     objects = UserManager()
 
     def __str__(self):
+        """Строковое представление пользователя."""
         return self.email

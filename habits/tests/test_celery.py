@@ -1,10 +1,12 @@
-from django.test import TestCase
-from unittest.mock import patch
-from django.utils import timezone
 from datetime import datetime, timedelta
-from users.models import User
-from habits.models import Habit, Reminder, HabitLog
+from unittest.mock import patch
+
+from django.test import TestCase
+from django.utils import timezone
+
+from habits.models import Habit, HabitLog, Reminder
 from habits.tasks import send_habit_reminders
+from users.models import User
 
 
 class SendHabitRemindersTaskTestCase(TestCase):
@@ -12,14 +14,9 @@ class SendHabitRemindersTaskTestCase(TestCase):
 
     def setUp(self):
         """Создаёт пользователей, привычки и напоминания."""
-        self.user_with_telegram = User.objects.create(
-            email="tg_user@test.com",
-            telegram_chat_id="123456789"
-        )
+        self.user_with_telegram = User.objects.create(email="tg_user@test.com", telegram_chat_id="123456789")
 
-        self.user_without_telegram = User.objects.create(
-            email="no_tg_user@test.com"
-        )
+        self.user_without_telegram = User.objects.create(email="no_tg_user@test.com")
 
         # Привычка с Telegram
         self.habit1 = Habit.objects.create(
@@ -33,9 +30,7 @@ class SendHabitRemindersTaskTestCase(TestCase):
 
         # Напоминание активное
         self.reminder1 = Reminder.objects.create(
-            habit=self.habit1,
-            send_time=timezone.now().time().replace(second=0, microsecond=0),
-            is_active=True
+            habit=self.habit1, send_time=timezone.now().time().replace(second=0, microsecond=0), is_active=True
         )
 
         # Привычка без Telegram
@@ -49,20 +44,17 @@ class SendHabitRemindersTaskTestCase(TestCase):
         )
 
         self.reminder2 = Reminder.objects.create(
-            habit=self.habit2,
-            send_time=timezone.now().time().replace(second=0, microsecond=0),
-            is_active=True
+            habit=self.habit2, send_time=timezone.now().time().replace(second=0, microsecond=0), is_active=True
         )
 
-    @patch("habits.tasks.send_telegram_message")  # ✅ ВАЖНО
+    @patch("habits.tasks.send_telegram_message")
     def test_send_habit_reminders(self, mock_send_message):
         """Проверяет, что отправка происходит только для пользователей с Telegram."""
 
         send_habit_reminders()
 
         mock_send_message.assert_called_once_with(
-            self.user_with_telegram.telegram_chat_id,
-            f"Напоминание: {self.habit1.action} в {self.habit1.place}"
+            self.user_with_telegram.telegram_chat_id, f"Напоминание: {self.habit1.action} в {self.habit1.place}"
         )
 
     @patch("habits.tasks.send_telegram_message")
@@ -80,11 +72,7 @@ class SendHabitRemindersTaskTestCase(TestCase):
     def test_reminder_respects_periodicity(self, mock_send_message):
         """Если привычка выполнена недавно — напоминание не отправляется."""
 
-        HabitLog.objects.create(
-            user=self.user_with_telegram,
-            habit=self.habit1,
-            completed_at=timezone.now()
-        )
+        HabitLog.objects.create(user=self.user_with_telegram, habit=self.habit1, completed_at=timezone.now())
 
         send_habit_reminders()
 
@@ -97,7 +85,7 @@ class SendHabitRemindersTaskTestCase(TestCase):
 
         # фиксированное naive время
         naive_now = datetime(2024, 1, 1, 12, 0, 0)
-        fixed_now = timezone.make_aware(naive_now)  # ✅ aware datetime
+        fixed_now = timezone.make_aware(naive_now)
 
         # мок timezone.now() на fixed_now
         mock_timezone.now.return_value = fixed_now
@@ -108,14 +96,11 @@ class SendHabitRemindersTaskTestCase(TestCase):
 
         # старый лог
         HabitLog.objects.create(
-            user=self.user_with_telegram,
-            habit=self.habit1,
-            completed_at=fixed_now - timedelta(days=10)  # тоже aware
+            user=self.user_with_telegram, habit=self.habit1, completed_at=fixed_now - timedelta(days=10)  # тоже aware
         )
 
         send_habit_reminders()
 
         mock_send_message.assert_called_once_with(
-            self.user_with_telegram.telegram_chat_id,
-            f"Напоминание: {self.habit1.action} в {self.habit1.place}"
+            self.user_with_telegram.telegram_chat_id, f"Напоминание: {self.habit1.action} в {self.habit1.place}"
         )

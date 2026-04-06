@@ -1,20 +1,10 @@
-from django.contrib.contenttypes.models import ContentType
-from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, extend_schema_view
-from rest_framework import filters, status
-from rest_framework.exceptions import ValidationError
-from rest_framework.generics import (CreateAPIView, DestroyAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView,
-                                     get_object_or_404)
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
+from rest_framework.generics import (CreateAPIView, DestroyAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView)
 from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework.views import APIView
-
-from habits.models import Habit
 from users.models import User
 from users.serializers import PrivateUserSerializer, PublicUserSerializer
 
 from .permissions import IsSelfOrAdmin
-
 
 
 @extend_schema(
@@ -104,4 +94,3 @@ class UserDestroyAPIView(DestroyAPIView):
 
     queryset = User.objects.all()
     permission_classes = (IsSelfOrAdmin,)
-

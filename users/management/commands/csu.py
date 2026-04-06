@@ -1,4 +1,5 @@
 from django.core.management.base import BaseCommand
+
 from users.models import User
 
 
@@ -13,11 +14,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("Администратор уже существует"))
             return
 
-        User.objects.create_superuser(
-            email=email,
-            password=password
-        )
+        User.objects.create_superuser(email=email, password=password)
 
-        self.stdout.write(
-            self.style.SUCCESS(f"Successfully created admin with email {email}")
-        )
+        self.stdout.write(self.style.SUCCESS(f"Successfully created admin with email {email}"))

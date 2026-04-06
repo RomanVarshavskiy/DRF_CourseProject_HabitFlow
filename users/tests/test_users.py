@@ -1,12 +1,7 @@
-from types import SimpleNamespace
-from unittest.mock import patch
-
-from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-# from materials.models import Course, Lesson
 from users.models import User
 
 
@@ -129,15 +124,13 @@ def test_user_login(self):
     self.user.save()
 
     url = reverse("users:login")
-    data = {
-        "email": "student@example.com",
-        "password": "12345"
-    }
+    data = {"email": "student@example.com", "password": "12345"}
 
     response = self.client.post(url, data)
     self.assertEqual(response.status_code, status.HTTP_200_OK)
     self.assertIn("access", response.data)
     self.assertIn("refresh", response.data)
+
 
 def test_token_refresh(self):
     """Проверяет обновление access токена."""
@@ -146,10 +139,7 @@ def test_token_refresh(self):
     self.user.save()
 
     login_url = reverse("users:login")
-    response = self.client.post(login_url, {
-        "email": "student@example.com",
-        "password": "12345"
-    })
+    response = self.client.post(login_url, {"email": "student@example.com", "password": "12345"})
 
     refresh = response.data["refresh"]
 
@@ -158,6 +148,7 @@ def test_token_refresh(self):
 
     self.assertEqual(response.status_code, status.HTTP_200_OK)
     self.assertIn("access", response.data)
+
 
 def test_user_list_unauthorized(self):
     """Неавторизованный пользователь не может получить список пользователей."""
@@ -168,14 +159,12 @@ def test_user_list_unauthorized(self):
 
     self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+
 def test_password_is_hashed(self):
     """Проверяет, что пароль сохраняется в хэшированном виде."""
 
     url = reverse("users:register")
-    data = {
-        "email": "hash@example.com",
-        "password": "12345"
-    }
+    data = {"email": "hash@example.com", "password": "12345"}
 
     self.client.post(url, data)
 

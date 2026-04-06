@@ -5,6 +5,8 @@ from habits.models import Habit, Reminder  # название модели
 
 @admin.register(Habit)
 class HabitAdmin(admin.ModelAdmin):
+    """Админ-панель для управления привычками."""
+
     list_display = (
         "id",
         "name",
@@ -17,6 +19,8 @@ class HabitAdmin(admin.ModelAdmin):
 
 @admin.register(Reminder)
 class ReminderAdmin(admin.ModelAdmin):
+    """Админ-панель для управления напоминаниями."""
+
     list_display = (
         "id",
         "is_active",

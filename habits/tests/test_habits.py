@@ -2,8 +2,9 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from users.models import User
 from habits.models import Habit
+from users.models import User
+
 
 class HabitTestCase(APITestCase):
     """Тестовый класс для проверки API привычек: CRUD операции, фильтрация, сортировка, пагинация и валидаторы."""
@@ -11,15 +12,9 @@ class HabitTestCase(APITestCase):
     def setUp(self):
         """Создание тестовых пользователей и привычки, аутентификация клиента."""
 
-        self.user = User.objects.create_user(
-            email="user@test.com",
-            password="12345"
-        )
+        self.user = User.objects.create_user(email="user@test.com", password="12345")
 
-        self.user2 = User.objects.create_user(
-            email="user2@test.com",
-            password="12345"
-        )
+        self.user2 = User.objects.create_user(email="user2@test.com", password="12345")
 
         self.client.force_authenticate(user=self.user)
 
@@ -31,7 +26,7 @@ class HabitTestCase(APITestCase):
             action="Drink water",
             periodicity=1,
             execution_time=60,
-            is_public=False
+            is_public=False,
         )
 
     def test_create_habit(self):
@@ -46,7 +41,7 @@ class HabitTestCase(APITestCase):
             "action": "Workout",
             "periodicity": 1,
             "execution_time": 60,
-            "is_public": True
+            "is_public": True,
         }
 
         response = self.client.post(url, data)
@@ -88,12 +83,7 @@ class HabitTestCase(APITestCase):
         """Проверяет, что нельзя обновить чужую привычку."""
 
         other_habit = Habit.objects.create(
-            name="Other",
-            owner=self.user2,
-            place="Park",
-            time="12:00:00",
-            action="Run",
-            periodicity=1
+            name="Other", owner=self.user2, place="Park", time="12:00:00", action="Run", periodicity=1
         )
 
         url = reverse("habits:habits-detail", args=[other_habit.id])
@@ -120,7 +110,7 @@ class HabitTestCase(APITestCase):
             time="10:00:00",
             action="Run",
             periodicity=1,
-            is_public=True
+            is_public=True,
         )
 
         url = reverse("habits:public-habits")
@@ -134,12 +124,7 @@ class HabitTestCase(APITestCase):
 
         for i in range(6):
             Habit.objects.create(
-                name=f"Habit {i}",
-                owner=self.user,
-                place="Home",
-                time="10:00:00",
-                action="Test",
-                periodicity=1
+                name=f"Habit {i}", owner=self.user, place="Home", time="10:00:00", action="Test", periodicity=1
             )
 
         url = reverse("habits:habits-list")
@@ -157,7 +142,7 @@ class HabitTestCase(APITestCase):
             time="10:00:00",
             action="Run",
             periodicity=1,
-            is_public=True
+            is_public=True,
         )
 
         url = reverse("habits:habits-list") + "?is_public=true"
@@ -171,12 +156,7 @@ class HabitTestCase(APITestCase):
         """Проверяет сортировку привычек по времени."""
 
         Habit.objects.create(
-            name="Habit 2",
-            owner=self.user,
-            place="Home",
-            time="09:00:00",
-            action="Test",
-            periodicity=1
+            name="Habit 2", owner=self.user, place="Home", time="09:00:00", action="Test", periodicity=1
         )
 
         url = reverse("habits:habits-list") + "?ordering=time"
@@ -194,7 +174,7 @@ class HabitTestCase(APITestCase):
             time="10:00:00",
             action="Relax",
             is_pleasant=True,
-            periodicity=1
+            periodicity=1,
         )
 
         url = reverse("habits:habits-list")
@@ -206,7 +186,7 @@ class HabitTestCase(APITestCase):
             "action": "Work",
             "periodicity": 1,
             "reward": "Candy",
-            "related_habit": related.id
+            "related_habit": related.id,
         }
 
         response = self.client.post(url, data)
@@ -224,7 +204,7 @@ class HabitTestCase(APITestCase):
             "time": "10:00:00",
             "action": "Test",
             "periodicity": 1,
-            "execution_time": 200
+            "execution_time": 200,
         }
 
         response = self.client.post(url, data)
@@ -235,13 +215,7 @@ class HabitTestCase(APITestCase):
 
         url = reverse("habits:habits-list")
 
-        data = {
-            "name": "Rare Habit",
-            "place": "Home",
-            "time": "10:00:00",
-            "action": "Test",
-            "periodicity": 10
-        }
+        data = {"name": "Rare Habit", "place": "Home", "time": "10:00:00", "action": "Test", "periodicity": 10}
 
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 400)

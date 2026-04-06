@@ -1,11 +1,8 @@
-from django.urls import path
-from rest_framework.routers import SimpleRouter
-
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .apps import HabitsConfig
-from .views import HabitViewSet, PublicHabitListAPIView, HabitLogViewSet
+from .views import HabitLogViewSet, HabitViewSet, PublicHabitListAPIView
 
 app_name = HabitsConfig.name
 
